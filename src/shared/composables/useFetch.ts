@@ -1,9 +1,9 @@
-import { ref, onMounted } from "vue";
+import { ref, onMounted, watch, isRef, type Ref } from "vue";
 import { api } from "../api";
 
 export function useFetch<T>(
   endpoint: string,
-  params: { limit: number; skip: number } = { limit: 10, skip: 0 }
+  params?: { limit: number; skip: number } | Ref<{ limit: number; skip: number }>
 ) {
   const data = ref<null | T>(null);
   const loading = ref(true);
@@ -11,8 +11,9 @@ export function useFetch<T>(
 
   const fetchData = () => {
     loading.value = true;
+    const finalParams = isRef(params) ? params.value : params;
     api
-      .get(endpoint, { params })
+      .get(endpoint, { params: finalParams })
       .then((res) => {
         data.value = res.data;
       })
@@ -20,9 +21,14 @@ export function useFetch<T>(
       .finally(() => (loading.value = false));
   };
 
-  onMounted(() => {
-    fetchData();
-  });
+  onMounted(fetchData);
+
+  // agar `params` reactive bo‘lsa, o‘zgarishini kuzatamiz
+  if (isRef(params)) {
+    watch(params, () => {
+      fetchData();
+    }, { deep: true });
+  }
 
   return { data, loading, error };
 }

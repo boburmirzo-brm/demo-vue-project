@@ -18,9 +18,13 @@ import { useRoute } from "vue-router";
 import { useFetch } from "../../shared/composables/useFetch";
 import Loading from "../../shared/components/loading/Loading.vue";
 import type { IProduct } from "../../shared/types";
+import { onMounted } from "vue";
 const {
   params: { id },
 } = useRoute();
+onMounted(()=>{
+  window.scrollTo(0,0)
+})
 const { data, loading } = useFetch<IProduct>(`products/${id}`);
 </script>
 <style></style>
