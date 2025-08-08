@@ -1,6 +1,6 @@
 <template>
   <div>
-    <Hero title="Welcome vue" />
+    <Hero title="Home" />
     <Loading v-if="loading" />
     <ProductView v-if="data?.products" :data="data?.products" />
   </div>
